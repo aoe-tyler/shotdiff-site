@@ -1,0 +1,725 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>ShotDiff — Offline screenshot review for Windows</title>
+  <link rel="icon" href="data:," />
+  <meta name="description" content="Drop Baseline and Current screenshot folders into ShotDiff, mask noisy regions, and export one offline HTML review report. Proposed $39 one-time license for Windows 10/11. Not on sale yet." />
+  <style>
+    :root {
+      --bg: #ffffff;
+      --bg-subtle: #f7f8fa;
+      --border: #dde2ea;
+      --border-strong: #c4ccd8;
+      --text: #141920;
+      --text-muted: #525c68;
+      --text-soft: #6c7684;
+      --accent: #1d4e78;
+      --accent-hover: #163c5d;
+      --accent-soft: #eef4fa;
+      --fail: #b42318;
+      --fail-bg: #fef3f2;
+      --mask: #6941c6;
+      --mask-bg: #f4f3ff;
+      --pass: #067647;
+      --pass-bg: #ecfdf3;
+      --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      font-family: var(--sans);
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+      font-size: 16px;
+    }
+
+    a { color: var(--accent); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+
+    .notice-bar {
+      background: var(--bg-subtle);
+      border-bottom: 1px solid var(--border);
+      padding: 8px 20px;
+      font-size: 13px;
+      color: var(--text-muted);
+      text-align: center;
+    }
+    .notice-bar strong { color: var(--text); }
+
+    .wrap {
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 0 20px;
+    }
+
+    header.site-nav {
+      border-bottom: 1px solid var(--border);
+      background: #ffffff;
+    }
+    .nav-inner {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      height: 60px;
+      gap: 16px;
+    }
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
+      font-weight: 700;
+      font-size: 16px;
+      color: var(--text);
+    }
+    .brand:hover { text-decoration: none; }
+    .brand-mark {
+      width: 24px;
+      height: 24px;
+      border-radius: 5px;
+      background: var(--accent);
+      color: #ffffff;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-family: var(--mono);
+      font-size: 12px;
+      font-weight: 700;
+    }
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 18px;
+      font-size: 14px;
+    }
+    .nav-links a { color: var(--text-muted); font-weight: 500; }
+    .nav-links a:hover { color: var(--text); }
+    @media (max-width: 620px) {
+      .nav-links .hide-sm { display: none; }
+    }
+
+    .hero {
+      padding: 56px 0 44px;
+      border-bottom: 1px solid var(--border);
+    }
+    .eyebrow {
+      display: inline-block;
+      font-family: var(--mono);
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--accent);
+      background: var(--accent-soft);
+      border: 1px solid #cfe0f0;
+      padding: 3px 10px;
+      border-radius: 999px;
+      margin-bottom: 16px;
+    }
+    .hero h1 {
+      margin: 0 0 16px;
+      font-size: 38px;
+      line-height: 1.18;
+      letter-spacing: -0.025em;
+      max-width: 720px;
+    }
+    @media (max-width: 640px) {
+      .hero h1 { font-size: 30px; }
+    }
+    .hero-sub {
+      margin: 0 0 26px;
+      font-size: 16.5px;
+      color: var(--text-muted);
+      max-width: 680px;
+    }
+
+    .cta-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 12px;
+    }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 10px 18px;
+      border-radius: 7px;
+      font-size: 14.5px;
+      font-weight: 600;
+      border: 1px solid var(--border-strong);
+      background: #ffffff;
+      color: var(--text);
+      cursor: pointer;
+      text-decoration: none;
+    }
+    .btn:hover { background: var(--bg-subtle); text-decoration: none; }
+    .btn-primary {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #ffffff;
+    }
+    .btn-primary:hover { background: var(--accent-hover); border-color: var(--accent-hover); color: #ffffff; }
+    .text-link-btn {
+      background: transparent;
+      border: 0;
+      color: var(--accent);
+      font-size: 14px;
+      font-weight: 600;
+      padding: 8px 6px;
+      cursor: pointer;
+    }
+    .text-link-btn:hover { text-decoration: underline; }
+
+    .cta-footnote {
+      margin-top: 14px;
+      font-size: 13px;
+      color: var(--text-soft);
+    }
+
+    .preview-frame {
+      margin-top: 34px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: var(--bg-subtle);
+      overflow: hidden;
+    }
+    .preview-chrome {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 9px 14px;
+      border-bottom: 1px solid var(--border);
+      background: #ffffff;
+      font-size: 12.5px;
+      color: var(--text-muted);
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .preview-chrome code {
+      font-family: var(--mono);
+      font-size: 12px;
+      color: var(--text);
+    }
+    .preview-body {
+      padding: 18px;
+    }
+    .flow-diagram {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 14px;
+    }
+    @media (max-width: 720px) {
+      .flow-diagram { grid-template-columns: 1fr; }
+    }
+    .flow-box {
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 14px;
+    }
+    .flow-tag {
+      font-family: var(--mono);
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--text-soft);
+      text-transform: uppercase;
+      margin-bottom: 6px;
+    }
+    .flow-title {
+      font-weight: 700;
+      font-size: 14px;
+      margin-bottom: 6px;
+    }
+    .flow-desc {
+      font-size: 13px;
+      color: var(--text-muted);
+      margin: 0;
+    }
+    .pill-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 10px;
+    }
+    .pill {
+      font-family: var(--mono);
+      font-size: 11px;
+      font-weight: 600;
+      padding: 2px 7px;
+      border-radius: 999px;
+    }
+    .pill-fail { background: var(--fail-bg); color: var(--fail); }
+    .pill-mask { background: var(--mask-bg); color: var(--mask); }
+    .pill-pass { background: var(--pass-bg); color: var(--pass); }
+
+    section.block {
+      padding: 48px 0;
+      border-bottom: 1px solid var(--border);
+    }
+    section.block h2 {
+      margin: 0 0 10px;
+      font-size: 24px;
+      letter-spacing: -0.02em;
+    }
+    .section-lead {
+      margin: 0 0 26px;
+      color: var(--text-muted);
+      font-size: 15.5px;
+      max-width: 680px;
+    }
+
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 18px;
+    }
+    @media (max-width: 760px) {
+      .grid-3 { grid-template-columns: 1fr; }
+    }
+    .card {
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 18px;
+    }
+    .card h3 {
+      margin: 0 0 8px;
+      font-size: 15.5px;
+      line-height: 1.35;
+    }
+    .card p {
+      margin: 0;
+      font-size: 14px;
+      color: var(--text-muted);
+    }
+
+    .steps {
+      display: grid;
+      gap: 14px;
+    }
+    .step {
+      display: grid;
+      grid-template-columns: 36px 1fr;
+      gap: 14px;
+      align-items: start;
+      padding: 16px 18px;
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      background: #ffffff;
+    }
+    .step-num {
+      width: 32px;
+      height: 32px;
+      border-radius: 7px;
+      background: var(--accent-soft);
+      color: var(--accent);
+      font-family: var(--mono);
+      font-weight: 700;
+      font-size: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .step h3 { margin: 0 0 4px; font-size: 15.5px; }
+    .step p { margin: 0; font-size: 14px; color: var(--text-muted); }
+
+    .pricing-box {
+      display: grid;
+      grid-template-columns: 280px 1fr;
+      gap: 24px;
+      border: 1px solid var(--border-strong);
+      border-radius: 10px;
+      padding: 24px;
+      background: var(--bg-subtle);
+    }
+    @media (max-width: 720px) {
+      .pricing-box { grid-template-columns: 1fr; }
+    }
+    .price-figure {
+      font-size: 42px;
+      font-weight: 700;
+      letter-spacing: -0.03em;
+      line-height: 1.1;
+      margin: 6px 0;
+    }
+    .price-meta { font-size: 13.5px; color: var(--text-muted); }
+    .status-chip {
+      display: inline-block;
+      margin-top: 12px;
+      padding: 4px 10px;
+      border-radius: 6px;
+      font-size: 12px;
+      font-weight: 600;
+      background: #fff8e6;
+      border: 1px solid #f2d388;
+      color: #8a5300;
+    }
+    .check-list {
+      margin: 0;
+      padding-left: 18px;
+      display: grid;
+      gap: 8px;
+      font-size: 14px;
+    }
+    .check-list li { color: var(--text-muted); }
+    .check-list strong { color: var(--text); }
+
+    .validation-note {
+      margin-top: 18px;
+      padding: 14px 16px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: #ffffff;
+      font-size: 13.5px;
+      color: var(--text-muted);
+    }
+
+    .faq-list {
+      display: grid;
+      gap: 12px;
+    }
+    .faq-item {
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: #ffffff;
+      padding: 14px 18px;
+    }
+    .faq-item summary {
+      cursor: pointer;
+      font-weight: 600;
+      font-size: 15px;
+      color: var(--text);
+    }
+    .faq-item p {
+      margin: 10px 0 0;
+      font-size: 14px;
+      color: var(--text-muted);
+    }
+
+    .final-cta {
+      padding: 44px 0 56px;
+    }
+    .final-box {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 26px;
+      background: var(--bg-subtle);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 18px;
+    }
+    .final-box h2 { margin: 0 0 6px; font-size: 21px; }
+    .final-box p { margin: 0; color: var(--text-muted); font-size: 14px; max-width: 520px; }
+
+    footer {
+      border-top: 1px solid var(--border);
+      padding: 22px 0 36px;
+      font-size: 13px;
+      color: var(--text-soft);
+    }
+    .footer-row {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    dialog.preview-dialog {
+      border: 1px solid var(--border-strong);
+      border-radius: 10px;
+      padding: 22px 24px;
+      max-width: 480px;
+      width: calc(100% - 32px);
+      box-shadow: 0 12px 36px rgba(20, 25, 32, 0.16);
+      color: var(--text);
+    }
+    dialog.preview-dialog::backdrop { background: rgba(20, 25, 32, 0.35); }
+    dialog.preview-dialog h3 { margin: 0 0 10px; font-size: 17px; }
+    dialog.preview-dialog p { margin: 0 0 12px; font-size: 14px; color: var(--text-muted); }
+    .dialog-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 10px;
+      margin-top: 16px;
+    }
+    .preview-chrome code, .flow-box, .step, .pricing-box { overflow-wrap: anywhere; }
+    .dialog-actions { flex-wrap: wrap; }
+    @media (max-width: 620px) {
+      .wrap { padding-inline: 16px; }
+      .nav-inner { height: auto; padding-block: 10px; gap: 6px 14px; flex-wrap: wrap; }
+      .nav-links { gap: 12px; flex-wrap: wrap; }
+      .nav-links a { display: inline-flex; align-items: center; min-height: 42px; }
+      .hero { padding-block: 32px; }
+      .hero h1 { font-size: clamp(26px, 7.5vw, 30px); }
+      .btn, .text-link-btn { min-height: 44px; max-width: 100%; text-align: center; }
+      .preview-body, .pricing-box, .final-box { padding: 14px; }
+      .cta-row { gap: 8px; }
+      .cta-row > * { width: 100%; }
+    }
+    @media (max-width: 410px) {
+      .nav-links { width: 100%; justify-content: space-between; }
+      .nav-inner { gap: 0; padding-bottom: 3px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="notice-bar">
+    <strong>Product preview.</strong> ShotDiff is not on sale yet. GitHub Pages logs visitors’ IP addresses for security.
+  </div>
+
+  <header class="site-nav">
+    <div class="wrap nav-inner">
+      <a class="brand" href="#top">
+        <span class="brand-mark">SD</span>
+        <span>ShotDiff</span>
+      </a>
+      <nav class="nav-links" aria-label="Page sections">
+        <a class="hide-sm" href="#why">Why</a>
+        <a class="hide-sm" href="#how">How it works</a>
+        <a href="#pricing">$39 license</a>
+        <a href="#faq">FAQ</a>
+        <a href="./sample-report.html?round=1"><strong>Sample report</strong></a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="top">
+    <section class="hero">
+      <div class="wrap">
+        <span class="eyebrow">Windows 10/11 desktop app · local files only</span>
+        <h1>Two screenshot folders in. One offline HTML report out.</h1>
+        <p class="hero-sub">
+          ShotDiff compares Baseline and Current UI screenshots on your Windows PC. Mask timestamps and other noisy regions, group pages into Failed, Masked-Pass, and Clean, add review notes, then export one self-contained offline HTML file you can send in Slack, Jira, or email.
+        </p>
+
+        <div class="cta-row">
+          <a class="btn btn-primary" href="./sample-report.html?round=1">Open sample HTML report</a>
+          <a class="btn" href="#pricing">Check $39 one-time license</a>
+          <button type="button" class="text-link-btn" id="open-early-check">How to give feedback</button>
+        </div>
+        <div class="cta-footnote">
+          No payment or email signup required.
+        </div>
+
+        <div class="preview-frame" aria-label="Workflow overview">
+          <div class="preview-chrome">
+            <span>Example output: <code>northwind-billing-v2.4.2-rc3-review.html</code> (5 fictional screens)</span>
+            <a href="./sample-report.html?round=1">Inspect interactive sample</a>
+          </div>
+          <div class="preview-body">
+            <div class="flow-diagram">
+              <div class="flow-box">
+                <div class="flow-tag">Input</div>
+                <div class="flow-title">2 local PNG folders</div>
+                <p class="flow-desc">Drag <code>baseline/</code> and <code>current/</code> from Playwright, Cypress, or manual regression runs.</p>
+              </div>
+              <div class="flow-box">
+                <div class="flow-tag">Filter noise</div>
+                <div class="flow-title">Ignore masks applied locally</div>
+                <p class="flow-desc">Skip UTC timestamps, build numbers, and session IDs before marking a page failed.</p>
+                <div class="pill-row">
+                  <span class="pill pill-fail">2 Failed</span>
+                  <span class="pill pill-mask">2 Masked-Pass</span>
+                  <span class="pill pill-pass">1 Clean</span>
+                </div>
+              </div>
+              <div class="flow-box">
+                <div class="flow-tag">Handoff</div>
+                <div class="flow-title">1 offline HTML packet</div>
+                <p class="flow-desc">Side-by-side, diff boxes, slider, and reviewer notes in one file. Double-click to open.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="block" id="why">
+      <div class="wrap">
+        <h2>You already have the screenshots. The review handoff is still manual.</h2>
+        <p class="section-lead">
+          Visual diffing is already solved in test runners. Sorting false positives and handing a clean summary to the next person still takes time.
+        </p>
+        <div class="grid-3">
+          <article class="card">
+            <h3>1. The diff exists. The handoff does not.</h3>
+            <p>Playwright can compare screenshots, and its HTML report is useful while running tests. It is not built around a developer or PM who wants one file showing which pages failed, what changed, and what you already ruled out.</p>
+          </article>
+          <article class="card">
+            <h3>2. Noisy regions hide real regressions.</h3>
+            <p>Timestamps, session IDs, order numbers, and rotating banners change on every run. Without masking, a real layout bug sits beside ten irrelevant diffs, and reviewers start skimming past real issues.</p>
+          </article>
+          <article class="card">
+            <h3>3. Sharing usually means another upload or zip.</h3>
+            <p>Small teams pass around folders of PNGs, paste screenshots into Jira tickets, or connect a cloud service to staging pages. Each option adds friction, and reviewers still have to match before and after images.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="block" id="how">
+      <div class="wrap">
+        <h2>How it works</h2>
+        <p class="section-lead">Three local steps on Windows. No test-runner rewrite, no account, and no cloud upload.</p>
+        <div class="steps">
+          <div class="step">
+            <div class="step-num">1</div>
+            <div>
+              <h3>Drop two folders</h3>
+              <p>Drag your Baseline and Current PNG folders into ShotDiff. Screenshots can come from Playwright, Cypress, or manual regression passes. Files stay on your Windows disk.</p>
+            </div>
+          </div>
+          <div class="step">
+            <div class="step-num">2</div>
+            <div>
+              <h3>Mask noisy regions</h3>
+              <p>Draw a box over timestamps, session IDs, or export badges, or save a reusable coordinate rule. Pages where only masked areas changed are grouped under Masked-Pass instead of Failed.</p>
+            </div>
+          </div>
+          <div class="step">
+            <div class="step-num">3</div>
+            <div>
+              <h3>Send one offline HTML file</h3>
+              <p>Review failed pages side by side, inspect highlighted diff regions, and write a brief triage note. Export one self-contained HTML file that teammates can double-click offline.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="block" id="pricing">
+      <div class="wrap">
+        <h2>What you get for $39 one-time</h2>
+        <p class="section-lead">
+          Proposed pricing for demand validation. Nothing is charged today, and no orders are collected on this page.
+        </p>
+
+        <div class="pricing-box">
+          <div>
+            <div class="price-meta">Proposed single-person license</div>
+            <div class="price-figure">$39</div>
+            <div class="price-meta">One-time payment · Windows 10/11 · No subscription</div>
+            <div class="status-chip">Demand validation · Not on sale yet</div>
+            <div style="margin-top:16px;">
+              <a class="btn btn-primary" href="./sample-report.html?round=1" style="width:100%;">Open sample HTML report</a>
+            </div>
+          </div>
+          <div>
+            <ul class="check-list">
+              <li><strong>Windows 10/11 offline desktop app:</strong> Installed from a local installer and run directly on your machine.</li>
+              <li><strong>Single-person perpetual license:</strong> Pay $39 once for one user. No monthly fee, no renewal, no per-report quota.</li>
+              <li><strong>Local-only processing:</strong> Screenshots are read and compared on your PC. Nothing is uploaded to a ShotDiff server.</li>
+              <li><strong>Core review workflow:</strong> Folder drop, box or rule-based masking, Failed / Masked-Pass / Clean grouping, side-by-side + diff highlight + slider views, and reviewer notes.</li>
+              <li><strong>Single-file HTML export:</strong> Images, diff overlays, and notes packed into one offline file for Slack, Jira, or email.</li>
+              <li><strong>What it does not do:</strong> ShotDiff does not run browser tests or connect to your staging or production environment.</li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="validation-note">
+          <strong>Why there’s no checkout yet.</strong> Would this save your team $39 worth of review time? We’re asking before building the Windows app. This preview has no payment or signup form.
+        </div>
+      </div>
+    </section>
+
+    <section class="block" id="faq">
+      <div class="wrap">
+        <h2>Honest FAQ</h2>
+        <p class="section-lead">Straight answers on scope, tradeoffs, and when you should skip ShotDiff.</p>
+        <div class="faq-list">
+          <details class="faq-item" open>
+            <summary>How is this different from Playwright's HTML report?</summary>
+            <p>Playwright already captures screenshots and shows snapshot diffs, which works well during test runs. ShotDiff sits after export: it takes your Baseline and Current PNG folders, masks dynamic regions before grouping pages into Failed / Masked-Pass / Clean, lets you add handoff notes, and outputs one offline HTML packet. It does not replace Playwright. If Playwright's built-in report already works for your teammates, you probably do not need ShotDiff.</p>
+          </details>
+          <details class="faq-item">
+            <summary>How is this different from Percy, Applitools, or other cloud visual testing tools?</summary>
+            <p>Those are hosted platforms that integrate with CI, render or store screenshots in the cloud, and bill on recurring subscriptions or usage tiers. ShotDiff is a narrow local Windows utility: compare two folders you already have and export one offline file. If you need hosted cross-browser rendering or team approval dashboards, use a hosted platform.</p>
+          </details>
+          <details class="faq-item">
+            <summary>Why $39 one-time instead of a monthly subscription?</summary>
+            <p>Because processing runs on your PC, there is no ongoing cloud hosting or screenshot storage cost per report. $39 once is the proposed price we are testing to fund building and maintaining the Windows utility. No money is collected during validation.</p>
+          </details>
+          <details class="faq-item">
+            <summary>Does it upload screenshots or send data anywhere?</summary>
+            <p>The planned Windows app compares screenshots on your PC. This demo uses fictional images. Review notes stay in your browser and are never submitted by the demo. When you visit either page online, GitHub Pages logs and stores your IP address for security, even when you’re signed out. We’ve added no analytics scripts. Download both HTML files to use them offline.</p>
+          </details>
+          <details class="faq-item">
+            <summary>When would it ship, and what is the refund policy?</summary>
+            <p>Sales are not open yet, and this page is not a pre-order. If demand validation passes and sales open, planned delivery is an immediate Windows installer download after purchase with a 14-day refund window. Final terms, privacy policy, and refund policy will be published on the live product site before any payment is accepted.</p>
+          </details>
+        </div>
+      </div>
+    </section>
+
+    <section class="final-cta">
+      <div class="wrap">
+        <div class="final-box">
+          <div>
+            <h2>Open the sample report before you decide.</h2>
+            <p>Inspect the fictional Northwind Billing regression packet: grouped failures, masked timestamps, slider comparison, and offline Markdown export.</p>
+          </div>
+          <div class="cta-row">
+            <a class="btn btn-primary" href="./sample-report.html?round=1">Open sample HTML report</a>
+            <a class="btn" href="#pricing">Read $39 summary</a>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="wrap footer-row">
+      <span>ShotDiff · Offline QA screenshot review preview (Windows 10/11)</span>
+      <span>Hosted by GitHub Pages · IP addresses logged for security</span>
+    </div>
+  </footer>
+
+  <dialog class="preview-dialog" id="early-dialog" aria-labelledby="dialog-title">
+    <h3 id="dialog-title">How to share feedback</h3>
+    <p>
+      There’s no signup form here. Please leave out private screenshots and customer details.
+    </p>
+    <p>
+      If you reached this page from a community thread (X, Reddit, or Hacker News), please reply in the thread or send a quick message stating whether a <strong>$39 one-time Windows license</strong> would be worth it for your QA handoff workflow—or why your current scripts are enough.
+    </p>
+    <div class="dialog-actions">
+      <a class="btn" href="./sample-report.html?round=1">Open sample report</a>
+      <button type="button" class="btn btn-primary" id="close-early-dialog">Close</button>
+    </div>
+  </dialog>
+
+  <script>
+    (function () {
+      "use strict";
+      var openBtn = document.getElementById("open-early-check");
+      var closeBtn = document.getElementById("close-early-dialog");
+      var dialog = document.getElementById("early-dialog");
+
+      if (openBtn && dialog) {
+        openBtn.addEventListener("click", function () {
+          if (typeof dialog.showModal === "function") {
+            dialog.showModal();
+          } else {
+            dialog.setAttribute("open", "open");
+          }
+        });
+      }
+      if (closeBtn && dialog) {
+        closeBtn.addEventListener("click", function () {
+          if (typeof dialog.close === "function") {
+            dialog.close();
+          } else {
+            dialog.removeAttribute("open");
+          }
+        });
+      }
+    })();
+  </script>
+</body>
+</html>
