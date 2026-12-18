@@ -347,6 +347,13 @@
       margin: 6px 0;
     }
     .price-meta { font-size: 13.5px; color: var(--text-muted); }
+    .price-actions {
+      display: grid;
+      gap: 10px;
+      margin-top: 16px;
+      text-align: center;
+    }
+    .price-actions .btn, .final-cta .btn { min-height: 44px; }
     .status-chip {
       display: inline-block;
       margin-top: 12px;
@@ -504,7 +511,7 @@
           <button type="button" class="text-link-btn" id="open-early-check">How to give feedback</button>
         </div>
         <div class="cta-footnote">
-          No payment or email signup required.
+          No checkout or email form. You can signal interest in the $39 license with a public GitHub issue.
         </div>
 
         <div class="preview-frame" aria-label="Workflow overview">
@@ -566,7 +573,7 @@
     <section class="block" id="how">
       <div class="wrap">
         <h2>How it works</h2>
-        <p class="section-lead">Three local steps on Windows. No test-runner rewrite, no account, and no cloud upload.</p>
+        <p class="section-lead">The planned Windows app works offline with your existing screenshots. No app account or cloud upload required.</p>
         <div class="steps">
           <div class="step">
             <div class="step-num">1</div>
@@ -606,8 +613,10 @@
             <div class="price-figure">$39</div>
             <div class="price-meta">One-time payment · Windows 10/11 · No subscription</div>
             <div class="status-chip">Demand validation · Not on sale yet</div>
-            <div style="margin-top:16px;">
-              <a class="btn btn-primary" href="./sample-report.html?round=1" style="width:100%;">Open sample HTML report</a>
+            <div class="price-actions">
+              <a class="btn" href="./sample-report.html?round=1">Open sample HTML report</a>
+              <a class="btn btn-primary" href="https://github.com/aoe-tyler/shotdiff-site/issues/new?title=I%27d+pay+%2439+for+ShotDiff&amp;body=I+would+pay+%2439+one-time+for+ShotDiff+on+Windows.%0A%0AMy+QA+handoff+workflow%3A%0A%0AWhat+I+use+today+%28scripts+%2F+other+tools%29%3A%0A%0APlease+don%27t+include+private+screenshots+or+customer+details." target="_blank" rel="noopener noreferrer" aria-describedby="price-intent-note">I'd pay $39 — count me in</a>
+              <span class="price-meta" id="price-intent-note">Opens a draft on GitHub in a new tab. Sign in and submit the public issue to be counted. No payment.</span>
             </div>
           </div>
           <div>
@@ -623,7 +632,7 @@
         </div>
 
         <div class="validation-note">
-          <strong>Why there’s no checkout yet.</strong> Would this save your team $39 worth of review time? We’re asking before building the Windows app. This preview has no payment or signup form.
+          <strong>Would this save you $39 worth of review time?</strong> We’re asking before we build the Windows app. There’s no checkout or email form. In the GitHub issue, tell us how you share screenshot diffs today. Please leave out private screenshots and customer details.
         </div>
       </div>
     </section>
@@ -647,7 +656,8 @@
           </details>
           <details class="faq-item">
             <summary>Does it upload screenshots or send data anywhere?</summary>
-            <p>The planned Windows app compares screenshots on your PC. This demo uses fictional images. Review notes stay in your browser and are never submitted by the demo. When you visit either page online, GitHub Pages logs and stores your IP address for security, even when you’re signed out. We’ve added no analytics scripts. Download both HTML files to use them offline.</p>
+            <p>The planned Windows app compares screenshots on your PC. This demo uses fictional images. Review notes stay in your browser and are never submitted by the demo. When you visit either page online, GitHub Pages logs and stores your IP address for security, even when you’re signed out. We’ve added no analytics scripts. Download both HTML files to use the demo offline.</p>
+            <p>The optional interest button opens GitHub online. It does not send your review notes. If you submit an issue, your GitHub username and the issue contents will be public.</p>
           </details>
           <details class="faq-item">
             <summary>When would it ship, and what is the refund policy?</summary>
@@ -661,11 +671,11 @@
       <div class="wrap">
         <div class="final-box">
           <div>
-            <h2>Open the sample report before you decide.</h2>
-            <p>Inspect the fictional Northwind Billing regression packet: grouped failures, masked timestamps, slider comparison, and offline Markdown export.</p>
+            <h2>Would you pay $39 once for ShotDiff?</h2>
+            <p id="final-intent-note">This opens a draft in a new tab. Sign in to GitHub and submit the issue to be counted. Your username and message will be public. No order or payment.</p>
           </div>
           <div class="cta-row">
-            <a class="btn btn-primary" href="./sample-report.html?round=1">Open sample HTML report</a>
+            <a class="btn btn-primary" href="https://github.com/aoe-tyler/shotdiff-site/issues/new?title=I%27d+pay+%2439+for+ShotDiff&amp;body=I+would+pay+%2439+one-time+for+ShotDiff+on+Windows.%0A%0AMy+QA+handoff+workflow%3A%0A%0AWhat+I+use+today+%28scripts+%2F+other+tools%29%3A%0A%0APlease+don%27t+include+private+screenshots+or+customer+details." target="_blank" rel="noopener noreferrer" aria-describedby="final-intent-note">I'd pay $39 — count me in</a>
             <a class="btn" href="#pricing">Read $39 summary</a>
           </div>
         </div>
@@ -683,10 +693,10 @@
   <dialog class="preview-dialog" id="early-dialog" aria-labelledby="dialog-title">
     <h3 id="dialog-title">How to share feedback</h3>
     <p>
-      There’s no signup form here. Please leave out private screenshots and customer details.
+      There’s no email form. If you’d pay <strong>$39 once for the Windows app</strong>, choose “count me in” under Pricing. Sign in to GitHub, review the draft and submit it to make your interest public. You won’t be charged.
     </p>
     <p>
-      If you reached this page from a community thread (X, Reddit, or Hacker News), please reply in the thread or send a quick message stating whether a <strong>$39 one-time Windows license</strong> would be worth it for your QA handoff workflow—or why your current scripts are enough.
+      Your GitHub username and issue will be public. Please leave out private screenshots and customer details. For other feedback, you can reply in the community thread where you found ShotDiff.
     </p>
     <div class="dialog-actions">
       <a class="btn" href="./sample-report.html?round=1">Open sample report</a>
